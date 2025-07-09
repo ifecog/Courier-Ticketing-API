@@ -14,8 +14,13 @@ from app.schemas.ticket import (
 )
 from app.dependencies import get_db
 from app.models import TicketStatus
+from app.security import verify_api_key
 
-router = APIRouter(prefix="/api/v1/tickets", tags=["tickets"])
+router = APIRouter(
+    prefix="/api/v1/tickets",
+    tags=["tickets"],
+    dependencies=[Depends(verify_api_key)]
+)
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)

@@ -16,8 +16,13 @@ from app.schemas.admin import (
     AdminCommentCreate,
 )
 from app.dependencies import get_db
+from app.security import verify_api_key
 
-router = APIRouter(prefix="/api/v1/admin/tickets", tags=["admin"])
+router = APIRouter(
+    prefix="/api/v1/admin/tickets",
+    tags=["admin"],
+    dependencies=[Depends(verify_api_key)]
+)
 
 
 @router.get("/")
