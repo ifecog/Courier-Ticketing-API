@@ -1,10 +1,16 @@
 from fastapi import FastAPI
 
+from app.routes.ticket import router as ticket_router
+from app.routes.admin import router as admin_router
+
 app = FastAPI(
     title='CLRD Ticketing API',
     description='A ticketing system for real-time complaint logging',
     version='1.0.0'
 )
+
+app.include_router(ticket_router)
+app.include_router(admin_router)
 
 @app.get('/')
 async def root():
