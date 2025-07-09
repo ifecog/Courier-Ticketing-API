@@ -1,8 +1,8 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI
 
 app = FastAPI(
     title='CLRD Ticketing API',
-    description='A ticketing system for real-time complaint logging'
+    description='A ticketing system for real-time complaint logging',
     version='1.0.0'
 )
 
