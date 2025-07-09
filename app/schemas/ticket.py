@@ -1,7 +1,7 @@
 from uuid import UUID
 from datetime import datetime
 from enum import Enum
-from typing import List, Optional
+from typing import List
 from pydantic import BaseModel, Field
 
 
@@ -28,13 +28,9 @@ class TicketCreate(TicketBase):
     pass
 
 
-class TicketUpdate(BaseModel):
-    status: TicketStatus
-
-
 class TicketCommentBase(BaseModel):
     message: str
-    sender_type: SenderType
+    sender_type: SenderType = SenderType.USER
 
 
 class TicketCommentCreate(TicketCommentBase):

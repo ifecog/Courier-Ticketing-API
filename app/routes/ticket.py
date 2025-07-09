@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from uuid import UUID
-from typing import List
 
 from app.crud.ticket import (
     create_ticket as create_ticket_crud,
@@ -12,36 +10,79 @@ from app.crud.ticket import (
 )
 from app.schemas.ticket import (
     TicketCreate,
-    TicketOut,
     TicketCommentCreate,
-    TicketCommentOut
 )
 from app.dependencies import get_db
+from app.models import TicketStatus
 
-router = APIRouter(prefix="/tickets", tags=["tickets"])
+router = APIRouter(prefix="/api/v1/tickets", tags=["tickets"])
 
 
-@router.post("/", response_model=TicketOut, status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED)
 def create_ticket(ticket: TicketCreate, db: Session = Depends(get_db)):
-    return create_ticket_crud(db, ticket)
+    new_ticket = create_ticket_crud(db, ticket)
+    return {
+        "status": "success",
+        "message": "Ticket created successfully",
+        "data": new_ticket
+    }
 
 
-@router.post("/by-phone/{phone_number}/comments", response_model=TicketCommentOut)
+@router.post("/{phone_number}/comments")
 def post_comment_by_phone(phone_number: str, comment: TicketCommentCreate, db: Session = Depends(get_db)):
     ticket = get_latest_open_ticket_by_phone_crud(db, phone_number)
     if not ticket:
         raise HTTPException(status_code=404, detail="No open ticket found for this phone number")
-    return add_comment_crud(db, ticket.id, comment)
+    comment_obj = add_comment_crud(db, ticket.id, comment)
+    return {
+        "status": "success",
+        "message": "Comment added successfully",
+        "data": comment_obj
+    }
 
 
-@router.get("/by-phone/{phone_number}", response_model=List[TicketOut])
+@router.get("/{phone_number}")
 def get_ticket_history_by_phone(phone_number: str, db: Session = Depends(get_db)):
-    return get_tickets_by_phone_crud(db, phone_number)
+    tickets = get_tickets_by_phone_crud(db, phone_number)
+    return {
+        "status": "success",
+        "message": "Ticket history retrieved successfully",
+        "data": tickets
+    }
 
 
-@router.get("/by-phone/{phone_number}/comments", response_model=List[TicketCommentOut])
+@router.get("/{phone_number}/comments")
 def get_comments_by_phone(phone_number: str, db: Session = Depends(get_db)):
+    ticket = get_latest_open_ticket_by_phone_crud(db, phone_number)
+    
+    if not ticket:
+        return {
+            "status": "success",
+            "message": "No open ticket found for this phone number",
+            "data": []
+        }
+
+    comments = get_comments_for_ticket_crud(db, ticket.id)
+
+    return {
+        "status": "success",
+        "message": "Comments retrieved successfully",
+        "data": comments
+    }
+
+
+@router.post("/{phone_number}/close")
+def close_ticket_by_phone(phone_number: str, db: Session = Depends(get_db)):
     ticket = get_latest_open_ticket_by_phone_crud(db, phone_number)
     if not ticket:
         raise HTTPException(status_code=404, detail="No open ticket found for this phone number")
-    return get_comments_for_ticket_crud(db, ticket.id)
+
+    ticket.status = TicketStatus.CLOSED
+    db.commit()
+    db.refresh(ticket)
+
+    return {
+        "status": "success",
+        "message": "Ticket closed successfully",
+        "data": ticket
+    }
