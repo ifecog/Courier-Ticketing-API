@@ -20,7 +20,7 @@ from app.dependencies import get_db
 
 router = APIRouter(
     prefix="/admin/tickets",
-    tags=["admin-tickets"]
+    tags=["admin"]
 )
 
 
