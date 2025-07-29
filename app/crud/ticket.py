@@ -8,7 +8,7 @@ from app.schemas.ticket import TicketCreate, TicketCommentCreate
 
 def create_ticket(db: Session, ticket_data: TicketCreate):
     existing = db.query(Ticket).filter(
-        Ticket.user_phone == ticket_data.user_phone,
+        Ticket.user_email == ticket_data.user_email,
         Ticket.status != TicketStatus.CLOSED
     ).first()
 
@@ -25,13 +25,13 @@ def create_ticket(db: Session, ticket_data: TicketCreate):
     return ticket
 
 
-def get_tickets_by_phone(db: Session, phone: str):
-    return db.query(Ticket).filter(Ticket.user_phone == phone).order_by(Ticket.created_at.desc()).all()
+def get_tickets_by_email(db: Session, email: str):
+    return db.query(Ticket).filter(Ticket.user_email == email).order_by(Ticket.created_at.desc()).all()
 
 
-def get_latest_open_ticket_by_phone(db: Session, phone: str):
+def get_latest_open_ticket_by_email(db: Session, email: str):
     return db.query(Ticket).filter(
-        Ticket.user_phone == phone,
+        Ticket.user_email == email,
         Ticket.status != TicketStatus.CLOSED
     ).order_by(Ticket.created_at.desc()).first()
 

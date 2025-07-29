@@ -18,9 +18,9 @@ class SenderType(str, Enum):
 
 
 class TicketBase(BaseModel):
-    title: str
     description: str
-    user_phone: str
+    user_email: str
+    package_id: str
     user_full_name: str
 
 
@@ -47,9 +47,9 @@ class TicketCommentOut(TicketCommentBase):
 
 class TicketOut(BaseModel):
     id: UUID
-    title: str
     description: str
-    user_phone: str
+    user_email: str
+    package_id: str
     user_full_name: str
     status: TicketStatus
     created_at: datetime
