@@ -24,18 +24,20 @@ class Ticket(Base):
     __tablename__ = 'tickets'
     
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
-    title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
     status = Column(SqlEnum(TicketStatus), default=TicketStatus.OPEN, nullable=False)
-    user_phone = Column(String(20), nullable=False, index=True)
+    user_email = Column(Text, nullable=False, index=True)
     user_full_name = Column(String(100), nullable=False)
-    
+    package_id = Column(String(100), nullable=False)
+
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-    
+
     comments = relationship('TicketComment', back_populates='ticket', cascade='all, delete')
-    
-    
+
+    # user_phone = Column(String(20), nullable=False, index=True)
+    # title = Column(String(255), nullable=True)
+
 class TicketComment(Base):
     __tablename__ = 'ticket_comments'
     
