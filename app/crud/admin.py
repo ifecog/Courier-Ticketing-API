@@ -13,6 +13,10 @@ def get_all_tickets(db: Session, skip: int = 0, limit: int = 100):
     return db.query(Ticket).order_by(Ticket.created_at.desc()).offset(skip).limit(limit).all()
 
 
+def get_all_tickets_by_status(db: Session, status: TicketStatus, skip: int = 0, limit: int = 100):
+    return db.query(Ticket).filter(Ticket.status == status).order_by(Ticket.created_at.desc()).offset(skip).limit(limit).all()
+
+
 def update_ticket(db: Session, ticket: Ticket, update_data: TicketUpdate):
     allowed_fields = {"status"}
     for key, value in update_data.dict(exclude_unset=True).items():
@@ -37,6 +41,3 @@ def add_comment_admin(db: Session, ticket_id: UUID, comment_data: AdminCommentCr
 def get_comments_for_ticket(db: Session, ticket_id: UUID) :
     return db.query(TicketComment).filter(TicketComment.ticket_id == ticket_id).order_by(TicketComment.created_at.asc()).all()
 
-
-def get_all_tickets_by_status(db: Session, status: TicketStatus):
-    return db.query(Ticket).filter(Ticket.status == status).order_by(Ticket.created_at.desc()).all()

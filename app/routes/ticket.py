@@ -23,7 +23,7 @@ router = APIRouter(
 )
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("/create", status_code=status.HTTP_201_CREATED)
 def create_ticket(ticket: TicketCreate, db: Session = Depends(get_db)):
     new_ticket = create_ticket_crud(db, ticket)
     return {
@@ -49,23 +49,22 @@ def post_comment_by_phone(phone_number: str, comment: TicketCommentCreate, db: S
 @router.get("/{phone_number}")
 def get_ticket_history_by_phone(phone_number: str, db: Session = Depends(get_db)):
     tickets = get_tickets_by_phone_crud(db, phone_number)
+    if not tickets:
+        raise HTTPException(status_code=404, detail=f"No record of phone number {phone_number}")
+
     return {
         "status": "success",
         "message": "Ticket history retrieved successfully",
         "data": tickets
     }
-
+        
 
 @router.get("/{phone_number}/comments")
-def get_comments_by_phone(phone_number: str, db: Session = Depends(get_db)):
+def get_current_open_comments_by_phone(phone_number: str, db: Session = Depends(get_db)):
     ticket = get_latest_open_ticket_by_phone_crud(db, phone_number)
     
     if not ticket:
-        return {
-            "status": "success",
-            "message": "No open ticket found for this phone number",
-            "data": []
-        }
+        raise HTTPException(status_code=404, detail=f"No record of phone number {phone_number}")
 
     comments = get_comments_for_ticket_crud(db, ticket.id)
 

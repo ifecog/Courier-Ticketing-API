@@ -1,3 +1,5 @@
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from uuid import UUID
@@ -26,24 +28,31 @@ router = APIRouter(
 
 
 @router.get("/")
-def get_all_tickets(db: Session = Depends(get_db)):
-    tickets = get_all_tickets_crud(db)
-    return {
-        "status": "success",
-        "message": "Tickets retrieved successfully",
-        "data": tickets
-    }
-
-
-@router.get("/status")
-def get_all_tickets_by_status(
-    status: TicketStatus = Query(TicketStatus.OPEN),
+def get_tickets(
+    status: Optional[TicketStatus] = Query(None, description='Filter by ticket status'),
+    skip: int = Query(0, ge=0, description='Number of records to skip'),
+    limit: int = Query(20, ge=1, le=1000, description='Max number of records to return'),
     db: Session = Depends(get_db)
 ):
-    tickets = get_all_tickets_by_status_crud(db, status)
+    if status:
+        tickets = get_all_tickets_by_status_crud(
+            db,
+            status=status,
+            skip=skip,
+            limit=limit
+        )
+        message = f"{status.title()} tickets retrieved successfully."
+    else:
+        tickets = get_all_tickets_crud(
+            db,
+            skip=skip,
+            limit=limit
+        )
+        message = "All tickets retrieved successfully."
+        
     return {
         "status": "success",
-        "message": f"{status.title()} tickets retrieved successfully",
+        "message": message,
         "data": tickets
     }
 
@@ -61,7 +70,7 @@ def get_ticket(ticket_id: UUID, db: Session = Depends(get_db)):
 
 
 @router.patch("/{ticket_id}")
-def update_ticket(ticket_id: UUID, update: TicketUpdate, db: Session = Depends(get_db)):
+def update_ticket_status(ticket_id: UUID, update: TicketUpdate, db: Session = Depends(get_db)):
     ticket = get_ticket_crud(db, ticket_id)
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket not found")
@@ -89,6 +98,9 @@ def add_admin_comment(ticket_id: UUID, comment: AdminCommentCreate, db: Session 
 @router.get("/{ticket_id}/comments")
 def get_comments(ticket_id: UUID, db: Session = Depends(get_db)):
     comments = get_comments_for_ticket_crud(db, ticket_id)
+    if not comments:
+        raise HTTPException(status_code=404, detail=f"There are no comments for the ticket with ticket ID {ticket_id}")
+        
     return {
         "status": "success",
         "message": "Comments retrieved successfully",
