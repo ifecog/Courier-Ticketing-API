@@ -87,6 +87,12 @@ def add_admin_comment(ticket_id: UUID, comment: AdminCommentCreate, db: Session 
     ticket = get_ticket_crud(db, ticket_id)
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket not found")
+    
+    if ticket.status == TicketStatus.OPEN:
+        ticket.status = TicketStatus.IN_PROGRESS
+        db.commit()
+        db.refresh(ticket)
+    
     comment_obj = add_comment_admin_crud(db, ticket_id, comment)
     return {
         "status": "success",
