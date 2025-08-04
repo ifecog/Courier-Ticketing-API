@@ -1,7 +1,7 @@
 from uuid import UUID
 from datetime import datetime
 from enum import Enum
-from typing import List
+from typing import List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -22,6 +22,9 @@ class TicketBase(BaseModel):
     user_email: str
     package_id: str
     user_full_name: str
+    image_url_1: Optional[str] = None
+    image_url_2: Optional[str] = None
+    image_url_3: Optional[str] = None
 
 
 class TicketCreate(TicketBase):
@@ -52,6 +55,9 @@ class TicketOut(BaseModel):
     package_id: str
     user_full_name: str
     status: TicketStatus
+    image_url_1: Optional[str]
+    image_url_2: Optional[str]
+    image_url_3: Optional[str]
     created_at: datetime
     updated_at: datetime
     comments: List[TicketCommentOut] = []

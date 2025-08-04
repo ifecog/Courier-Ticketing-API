@@ -29,6 +29,10 @@ class Ticket(Base):
     user_email = Column(Text, nullable=False, index=True)
     user_full_name = Column(String(100), nullable=False)
     package_id = Column(String(100), nullable=False)
+    
+    image_url_1 = Column(String(500), nullable=True)
+    image_url_2 = Column(String(500), nullable=True)
+    image_url_3 = Column(String(500), nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)

@@ -19,7 +19,7 @@ from app.security import verify_api_key
 router = APIRouter(
     prefix="/api/v1/tickets",
     tags=["tickets"],
-    dependencies=[]
+    dependencies=[Depends(verify_api_key)]
 )
 
 
@@ -46,18 +46,12 @@ def post_comment_by_email(email: str, comment: TicketCommentCreate, db: Session 
     }
 
 
-<<<<<<< HEAD
-@router.get("/{phone_number}")
-def get_ticket_history_by_phone(phone_number: str, db: Session = Depends(get_db)):
-    tickets = get_tickets_by_phone_crud(db, phone_number)
-    if not tickets:
-        raise HTTPException(status_code=404, detail=f"No record of phone number {phone_number}")
-
-=======
 @router.get("/{email}")
 def get_ticket_history_by_email(email: str, db: Session = Depends(get_db)):
     tickets = get_tickets_by_email_crud(db, email)
->>>>>>> d46ebc6184cb474da1e1354ac66df70feba27f7c
+    if not tickets:
+        raise HTTPException(status_code=404, detail=f"No record of email {email}")
+    
     return {
         "status": "success",
         "message": "Ticket history retrieved successfully",
@@ -65,14 +59,6 @@ def get_ticket_history_by_email(email: str, db: Session = Depends(get_db)):
     }
         
 
-<<<<<<< HEAD
-@router.get("/{phone_number}/comments")
-def get_current_open_comments_by_phone(phone_number: str, db: Session = Depends(get_db)):
-    ticket = get_latest_open_ticket_by_phone_crud(db, phone_number)
-    
-    if not ticket:
-        raise HTTPException(status_code=404, detail=f"No record of phone number {phone_number}")
-=======
 @router.get("/{email}/comments")
 def get_comments_by_email(email: str, db: Session = Depends(get_db)):
     ticket = get_latest_open_ticket_by_email_crud(db, email)
@@ -83,7 +69,6 @@ def get_comments_by_email(email: str, db: Session = Depends(get_db)):
             "message": "No open ticket found for this email address",
             "data": []
         }
->>>>>>> d46ebc6184cb474da1e1354ac66df70feba27f7c
 
     comments = get_comments_for_ticket_crud(db, ticket.id)
 
@@ -95,7 +80,7 @@ def get_comments_by_email(email: str, db: Session = Depends(get_db)):
 
 
 @router.post("/{email}/close")
-def close_ticket_by_phone(email: str, db: Session = Depends(get_db)):
+def close_ticket_by_email(email: str, db: Session = Depends(get_db)):
     ticket = get_latest_open_ticket_by_email_crud(db, email)
     if not ticket:
         raise HTTPException(status_code=404, detail="No open ticket found for this email address")
