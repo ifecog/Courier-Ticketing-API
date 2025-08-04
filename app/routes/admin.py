@@ -1,3 +1,6 @@
+import os
+from dotenv import load_dotenv
+
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
@@ -19,12 +22,17 @@ from app.schemas.admin import (
 )
 from app.dependencies import get_db
 from app.security import verify_api_key
+from app.utils import emails
+
+load_dotenv()
 
 router = APIRouter(
     prefix="/api/v1/admin/tickets",
     tags=["admin"],
     dependencies=[Depends(verify_api_key)]
 )
+
+frontend_url = os.getenv("FRONTEND_URL")
 
 
 @router.get("/")
@@ -94,6 +102,11 @@ def add_admin_comment(ticket_id: UUID, comment: AdminCommentCreate, db: Session 
         db.refresh(ticket)
     
     comment_obj = add_comment_admin_crud(db, ticket_id, comment)
+    
+    frontend_url_full = f"{frontend_url}/{ticket_id}"
+    
+    emails.send_ticket_reply_email(ticket.user_email, ticket.user_full_name, str(ticket.id), frontend_url_full)
+    
     return {
         "status": "success",
         "message": "Comment added successfully",
