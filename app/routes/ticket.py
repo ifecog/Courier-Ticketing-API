@@ -15,6 +15,7 @@ from app.schemas.ticket import (
 from app.dependencies import get_db
 from app.models import TicketStatus
 from app.security import verify_api_key
+from app.utils.emails import open_ticket_email
 
 router = APIRouter(
     prefix="/api/v1/tickets",
@@ -26,6 +27,9 @@ router = APIRouter(
 @router.post("/create", status_code=status.HTTP_201_CREATED)
 def create_ticket(ticket: TicketCreate, db: Session = Depends(get_db)):
     new_ticket = create_ticket_crud(db, ticket)
+    
+    open_ticket_email(new_ticket.user_email, new_ticket.user_full_name, new_ticket.id)
+
     return {
         "status": "success",
         "message": "Ticket created successfully",

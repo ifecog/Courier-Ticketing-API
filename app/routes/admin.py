@@ -22,7 +22,7 @@ from app.schemas.admin import (
 )
 from app.dependencies import get_db
 from app.security import verify_api_key
-from app.utils import emails
+from app.utils.emails import send_ticket_reply_email
 
 load_dotenv()
 
@@ -105,7 +105,7 @@ def add_admin_comment(ticket_id: UUID, comment: AdminCommentCreate, db: Session 
     
     frontend_url_full = f"{frontend_url}/{ticket_id}"
     
-    emails.send_ticket_reply_email(ticket.user_email, ticket.user_full_name, str(ticket.id), frontend_url_full)
+    send_ticket_reply_email(ticket.user_email, ticket.user_full_name, str(ticket.id), frontend_url_full)
     
     return {
         "status": "success",
