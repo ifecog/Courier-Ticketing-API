@@ -22,7 +22,7 @@ env = Environment(loader=FileSystemLoader(str(template_dir)))
 def open_ticket_email(to_email: str, user_name: str, ticket_id: str):
     subject = f"You opened a ticket: #{ticket_id}"
     
-    template = env.get_template("ticket_open.html")
+    template = env.get_template("emails/ticket_open.html")
     html_content = template.render(
         user_name=user_name,
         ticket_id=ticket_id,
@@ -49,7 +49,7 @@ def open_ticket_email(to_email: str, user_name: str, ticket_id: str):
 def send_ticket_reply_email(to_email: str, user_name: str, ticket_id: str, frontend_url: str):
     subject = f"Response to your current open ticket #{ticket_id}"
     
-    template = env.get_template("ticket_reply.html")
+    template = env.get_template("emails/ticket_reply.html")
     html_content = template.render(
         user_name=user_name,
         ticket_id=ticket_id,

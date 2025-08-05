@@ -1,0 +1,47 @@
+{% extends 'layout.html' %}
+{% block content %}
+  <div
+    style="
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    "
+  >
+    <p
+      style="
+        font-size: 20px;
+        line-height: 32px;
+        font-weight: 500;
+      "
+    >
+      Your Support Ticket Has Been Updated
+    </p>
+  </div>
+
+  <div
+    style="
+      background-color: white;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-radius: 6px;
+      color: #333333;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 24px;
+    "
+  >
+    <p style="font-weight: 500">Dear {{ user_name }},</p>
+    <p style="font-weight: 400">
+      Our support team has responded to your ticket <strong>#{{ ticket_id }}</strong>.
+    </p>
+    <p style="font-weight: 400">
+      Please <a href="{{ frontend_url }}">click here</a> to view the response in your dashboard.
+    </p>
+    <p style="font-weight: 400">
+      If you have any questions or need further assistance, feel free to contact us.
+    </p>
+  </div>
+{% endblock %}
