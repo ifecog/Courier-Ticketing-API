@@ -20,7 +20,7 @@ from app.utils.emails import open_ticket_email
 router = APIRouter(
     prefix="/api/v1/tickets",
     tags=["tickets"],
-    dependencies=[Depends(verify_api_key)]
+    # dependencies=[Depends(verify_api_key)]
 )
 
 

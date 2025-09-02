@@ -29,7 +29,7 @@ load_dotenv()
 router = APIRouter(
     prefix="/api/v1/admin/tickets",
     tags=["admin"],
-    dependencies=[Depends(verify_api_key)]
+    # dependencies=[Depends(verify_api_key)]
 )
 
 frontend_url = os.getenv("FRONTEND_URL")
