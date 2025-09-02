@@ -30,7 +30,7 @@ class Ticket(Base):
     user_full_name = Column(String(100), nullable=False)
     package_id = Column(String(100), nullable=False)
     
-    image_url_1 = Column(String(500), nullable=True)
+    image_url_1 = Column(String(500), nullable=False)
     image_url_2 = Column(String(500), nullable=True)
     image_url_3 = Column(String(500), nullable=True)
 
