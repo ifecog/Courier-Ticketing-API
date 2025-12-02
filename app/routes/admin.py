@@ -14,7 +14,8 @@ from app.crud.admin import (
     update_ticket as update_ticket_crud,
     add_comment_admin as add_comment_admin_crud,
     get_comments_for_ticket as get_comments_for_ticket_crud,
-    get_all_tickets_by_status as get_all_tickets_by_status_crud
+    get_all_tickets_by_status as get_all_tickets_by_status_crud,
+    get_ticket_metrics as get_ticket_metrics_crud
 )
 from app.schemas.admin import (
     TicketUpdate,
@@ -37,33 +38,46 @@ frontend_url = os.getenv("FRONTEND_URL")
 
 @router.get("/")
 def get_tickets(
-    status: Optional[TicketStatus] = Query(None, description='Filter by ticket status'),
-    skip: int = Query(0, ge=0, description='Number of records to skip'),
-    limit: int = Query(20, ge=1, le=1000, description='Max number of records to return'),
+    page: int = Query(1, ge=1, description="Page number"),
+    limit: int = Query(20, ge=1, le=100, description="Items per page"),
+    status: Optional[TicketStatus] = Query(None),
     db: Session = Depends(get_db)
 ):
-    if status:
-        tickets = get_all_tickets_by_status_crud(
-            db,
-            status=status,
-            skip=skip,
-            limit=limit
-        )
-        message = f"{status.title()} tickets retrieved successfully."
-    else:
-        tickets = get_all_tickets_crud(
-            db,
-            skip=skip,
-            limit=limit
-        )
-        message = "All tickets retrieved successfully."
-        
+    skip = (page - 1) * limit
+
+    total, tickets = get_all_tickets_crud(db, skip, limit, status)
+
+    pages = (total + limit - 1) // limit  # ceiling division
+
+    message = (
+        f"{status.title()} tickets retrieved successfully."
+        if status else
+        "All tickets retrieved successfully."
+    )
+
     return {
         "status": "success",
         "message": message,
-        "data": tickets
+        "data": {
+            "total": total,
+            "page": page,
+            "limit": limit,
+            "pages": pages,
+            "tickets": tickets
+        }
     }
 
+
+@router.get("/metrics")
+def get_ticket_metrics(db: Session = Depends(get_db)):
+    metrics = get_ticket_metrics_crud(db)
+
+    return {
+        "status": "success",
+        "message": "Ticket metrics retrieved successfully.",
+        "data": metrics
+    }
+    
 
 @router.get("/{ticket_id}")
 def get_ticket(ticket_id: UUID, db: Session = Depends(get_db)):
@@ -125,3 +139,5 @@ def get_comments(ticket_id: UUID, db: Session = Depends(get_db)):
         "message": "Comments retrieved successfully",
         "data": comments
     }
+
+

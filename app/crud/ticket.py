@@ -50,3 +50,5 @@ def add_comment(db: Session, ticket_id: UUID, comment_data: TicketCommentCreate)
 
 def get_comments_for_ticket(db: Session, ticket_id: UUID) :
     return db.query(TicketComment).filter(TicketComment.ticket_id == ticket_id).order_by(TicketComment.created_at.asc()).all()
+
+
