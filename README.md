@@ -1,4 +1,4 @@
-# 🎟️ CLRD Ticketing API
+# 🎟️ Courier Ticketing API
 
 A ticketing system built with **FastAPI** to enable real-time complaint logging and resolution between users and administrators.
 
@@ -64,7 +64,7 @@ app/
 ### 1. Clone the Repository
 
 ```bash
-git clone git clone https://ifecog@bitbucket.org/nqb8-dev-team/ticketing.git
+git clone git clone https://github.com/ifecog/Courier-Ticketing-API.git
 ````
 
 ### 2. Create and Activate Virtual Environment

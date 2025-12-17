@@ -75,3 +75,4 @@ def get_ticket_metrics(db: Session):
         "issues_solved": resolved,
         "pending_issues": pending
     }
+
